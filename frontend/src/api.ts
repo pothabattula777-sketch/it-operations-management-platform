@@ -17,7 +17,9 @@ export async function api<T>(path: string, opts: Opts = {}): Promise<T> {
   const t = getToken();
   if (t) headers.set("Authorization", `Bearer ${t}`);
   if (opts.body !== undefined) headers.set("Content-Type", "application/json");
-  const res = await fetch(`/api${path}`, {
+  const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || "";
+
+const res = await fetch(`${API_BASE_URL}/api${path}`, {
     method: opts.method ?? "GET", headers, body: opts.body !== undefined ? JSON.stringify(opts.body) : undefined,
   });
   if (res.status === 401) {
