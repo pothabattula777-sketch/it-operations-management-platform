@@ -19,11 +19,22 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const login = async (username: string, password: string) => {
-    const res = await fetch("/api/auth/login", { method: "POST", body: new URLSearchParams({ username, password }) });
-    if (!res.ok) throw new Error((await res.json().catch(() => ({}))).detail ?? "Sign-in failed");
-    setToken((await res.json()).access_token);
-    setUser(await api<User>("/auth/me"));
-  };
+  const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || "";
+
+  const res = await fetch(`${API_BASE_URL}/api/auth/login`, {
+    method: "POST",
+    body: new URLSearchParams({ username, password }),
+  });
+
+  if (!res.ok) {
+    throw new Error(
+      (await res.json().catch(() => ({}))).detail ?? "Sign-in failed"
+    );
+  }
+
+  setToken((await res.json()).access_token);
+  setUser(await api<User>("/auth/me"));
+};
 
   return <AuthCtx.Provider value={{ user, loading, login, logout }}>{children}</AuthCtx.Provider>;
 }
